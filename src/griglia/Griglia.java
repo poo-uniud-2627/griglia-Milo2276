@@ -14,32 +14,50 @@ import java.util.List;
  */
 public class Griglia<T> {
     // scrivete qui i campi che vi servono
-
+    private int righe;
+    private int colonne;
+    private List<T> casella;
+    
     /**
      * Una griglia con tutte le caselle vuote. Se righe < 1 o colonne < 1 lancia IllegalArgumentException.
      */
     public Griglia(int righe, int colonne) {
-        // scrivete qui
+        if (righe < 1 || colonne < 1) {
+            throw new IllegalArgumentException();
+        }
+
+        this.righe = righe;
+        this.colonne = colonne;
+        this.casella = new ArrayList<>();
+
+        for (int i = 0; i < righe * colonne; i++) {
+            casella.add(null);
+        }
     }
 
     /** Quante righe ha la griglia. */
     public int getRighe() {
-        return 0; // scrivete qui
+        return this.righe; // scrivete qui
     }
 
     /** Quante colonne ha la griglia. */
     public int getColonne() {
-        return 0; // scrivete qui
+        return this.colonne; // scrivete qui
     }
 
     /** Vero se la casella (riga, colonna) è dentro la griglia. */
     public boolean isDentro(int riga, int colonna) {
-        return false; // scrivete qui
-    }
+        return riga >= 0 && riga < this.righe && colonna >= 0 && colonna < this.colonne;
+}
 
     /** Il valore nella casella, null se è vuota. Se la casella è fuori lancia IllegalArgumentException. */
     public T get(int riga, int colonna) {
-        return null; // scrivete qui
+        if(!isDentro(riga, colonna)){
+            throw new IllegalArgumentException();
+        }
+        
+        int indice = riga * this.colonne + colonna;
+        return casella.get(indice);
     }
 
     /**
@@ -47,22 +65,48 @@ public class Griglia<T> {
      * lancia IllegalArgumentException e non cambia niente.
      */
     public void metti(int riga, int colonna, T valore) {
-        // scrivete qui
+        if(!isDentro(riga, colonna) || valore == null){
+            throw new IllegalArgumentException();
+        }
+
+        int indice = riga * this.colonne + colonna;
+        casella.set(indice, valore);
+
     }
 
     /** Svuota la casella (se era già vuota non cambia niente). Se è fuori lancia IllegalArgumentException. */
     public void svuota(int riga, int colonna) {
-        // scrivete qui
+        if(!isDentro(riga, colonna)){
+            throw new IllegalArgumentException();
+        }
+
+        int indice = riga * this.colonne + colonna;
+        casella.set(indice, null);
     }
 
     /** Vero se la casella è vuota. Se è fuori lancia IllegalArgumentException. */
     public boolean isVuota(int riga, int colonna) {
-        return true; // scrivete qui
+        if(!isDentro(riga, colonna)){
+            throw new IllegalArgumentException();
+        }
+
+        int indice = riga * this.colonne + colonna;
+        if(casella.get(indice) == null){
+            return true;
+        }
+        else{
+            return false;
+        } // scrivete qui
     }
 
     /** Vero se nessuna casella è vuota. */
     public boolean isPiena() {
-        return false; // scrivete qui
+        for(int i = 0; i < this.casella.size(); i++){
+            if(casella.get(i) == null){
+                return false;
+            }
+        }
+        return true; // scrivete qui
     }
 
     /**
@@ -71,7 +115,16 @@ public class Griglia<T> {
      * griglia. Se la riga è fuori lancia IllegalArgumentException.
      */
     public List<T> riga(int riga) {
-        return null; // scrivete qui
+        if(riga < 0 || riga >= this.righe){
+            throw new IllegalArgumentException();
+        }
+        List<T> valoriRiga = new ArrayList<>();
+        for(int i = 0; i < this.colonne; i++){
+            int indice = riga * this.colonne + i;
+            valoriRiga.add(casella.get(indice));
+        }
+        return valoriRiga;
+        
     }
 
     /**
@@ -79,7 +132,15 @@ public class Griglia<T> {
      * per riga. Se la colonna è fuori lancia IllegalArgumentException.
      */
     public List<T> colonna(int colonna) {
-        return null; // scrivete qui
+       if(colonna < 0 || colonna >= this.colonne){
+            throw new IllegalArgumentException();
+        }
+        List<T> valoriColonna = new ArrayList<>();
+        for(int i = 0; i < this.righe; i++){
+            int indice = i * this.colonne + colonna;
+            valoriColonna.add(casella.get(indice));
+        }
+        return valoriColonna;
     }
 
     /**
@@ -88,7 +149,24 @@ public class Griglia<T> {
      * (righe - 1, colonne - 1) e quella da (0, colonne - 1) a (righe - 1, 0).
      */
     public List<List<T>> linee() {
-        return null; // scrivete qui
+        List<List<T>> Arraylinee = new ArrayList<>();
+        for (int i = 0; i < this.righe; i++) {
+            Arraylinee.add(riga(i));
+        }
+        for (int i = 0; i < this.colonne; i++) {
+            Arraylinee.add(colonna(i));
+        }
+        if(this.righe == this.colonne){
+            List<T> diagonale1 = new ArrayList<>();
+            List<T> diagonale2 = new ArrayList<>();
+            for (int i = 0; i < this.righe; i++) {
+                diagonale1.add(casella.get(i * this.colonne + i));
+                diagonale2.add(casella.get(i * this.colonne + (this.colonne - 1 - i)));
+            }
+            Arraylinee.add(diagonale1);
+            Arraylinee.add(diagonale2);
+        }
+        return Arraylinee; // scrivete qui
     }
 
     /**
@@ -99,7 +177,24 @@ public class Griglia<T> {
      * Esempio: in una Griglia<Segno>, tris() è il segno che ha fatto tris, o null se nessuno l'ha fatto.
      */
     public T tris() {
-        return null; // scrivete qui
+        List<List<T>> tutteLinee = linee();
+        for (List<T> linea : tutteLinee) {
+            boolean uguali = true;
+            if(linea.contains(null)){
+                continue;
+            }
+            T primo = linea.get(0);
+            for(int j = 1; j < linea.size(); j++){
+                if (!primo.equals(linea.get(j))) {
+                    uguali = false;
+                    break;
+                }
+            }
+            if(uguali){
+                return primo;
+            }
+        }
+        return null;
     }
 
 
